@@ -1,5 +1,8 @@
 package dev.riftlight.client;
 
+import com.mojang.blaze3d.systems.RenderSystem;
+import com.mojang.blaze3d.vertex.BufferBuilder;
+import com.mojang.blaze3d.vertex.ByteBufferBuilder;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.Tesselator;
@@ -9,7 +12,6 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 import net.minecraft.client.renderer.GameRenderer;
-import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.RenderStateShard;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.resources.ResourceLocation;
@@ -30,17 +32,42 @@ final class RiftHalo {
 
     private RiftHalo() {}
 
+    // Geometry comes from both the entity and particle stages. Accumulate it once, independently
+    // of Iris's world buffers, and submit all the gradients in one draw after world compositing.
+    private static final RenderType LAYER = RenderType.create("riftlight_glow",
+            DefaultVertexFormat.POSITION_COLOR, VertexFormat.Mode.QUADS, 65536, false, false,
+            RenderType.CompositeState.builder()
+                    .setShaderState(new RenderStateShard.ShaderStateShard(GameRenderer::getPositionColorShader))
+                    .setTransparencyState(RenderStateShard.TRANSLUCENT_TRANSPARENCY)
+                    .setWriteMaskState(RenderStateShard.COLOR_WRITE)
+                    .setCullState(RenderStateShard.NO_CULL)
+                    .createCompositeState(false));
+    private static ByteBufferBuilder storage;
+    private static BufferBuilder pending;
+
+    static BufferBuilder burstBuffer() {
+        if (pending == null) {
+            if (storage == null) storage = new ByteBufferBuilder(LAYER.bufferSize());
+            pending = new BufferBuilder(storage, LAYER.mode(), LAYER.format());
+        }
+        return pending;
+    }
+
+    static boolean collectingEntities() {
+        return collecting;
+    }
+
     static RiftLayers layer(ResourceLocation texture) {
         var state = RenderType.CompositeState.builder()
-                .setShaderState(new RenderStateShard.ShaderStateShard(GameRenderer::getParticleShader))
+                .setShaderState(new RenderStateShard.ShaderStateShard(GameRenderer::getPositionTexShader))
                 .setTextureState(new RenderStateShard.TextureStateShard(texture, false, false))
                 .setTransparencyState(RenderStateShard.TRANSLUCENT_TRANSPARENCY)
-                .setLightmapState(RenderStateShard.LIGHTMAP)
+                .setWriteMaskState(RenderStateShard.COLOR_WRITE)
                 .setCullState(RenderStateShard.NO_CULL)
                 .createCompositeState(false);
-        var particle = RenderType.create("riftlight_halo", DefaultVertexFormat.PARTICLE,
+        var halo = RenderType.create("riftlight_halo", DefaultVertexFormat.POSITION_TEX,
                 VertexFormat.Mode.QUADS, 256, false, false, state);
-        return new RiftLayers(NeoForgeRenderTypes.getUnlitTranslucent(texture, false), particle);
+        return new RiftLayers(NeoForgeRenderTypes.getUnlitTranslucent(texture, false), halo);
     }
 
     static void queue(RenderType layer, PoseStack.Pose pose, float u, float v, float z, float ceiling) {
@@ -59,10 +86,29 @@ final class RiftHalo {
             collecting = RiftShaders.active();
         } else if (stage == RenderLevelStageEvent.Stage.AFTER_ENTITIES) {
             collecting = false;
-        } else if (stage == RenderLevelStageEvent.Stage.AFTER_PARTICLES && !GLOWS.isEmpty()) {
+        } else if (stage == RenderLevelStageEvent.Stage.AFTER_LEVEL && (pending != null || !GLOWS.isEmpty())) {
+            finish(event);
+        }
+    }
+
+    // At AFTER_LEVEL the camera matrix has already been popped. Depth still contains the
+    // world, so walls occlude the light without the light itself hiding anything behind it.
+    private static void finish(RenderLevelStageEvent event) {
+        var view = RenderSystem.getModelViewStack();
+        view.pushMatrix().mul(event.getModelViewMatrix());
+        RenderSystem.applyModelViewMatrix();
+        try {
             if (GLOWS.size() > 1) GLOWS.sort(FAR_FIRST);
             for (Glow g : GLOWS) draw(g);
+            if (pending != null) {
+                var mesh = pending.build();
+                if (mesh != null) LAYER.draw(mesh);
+            }
+        } finally {
+            pending = null;
             GLOWS.clear();
+            view.popMatrix();
+            RenderSystem.applyModelViewMatrix();
         }
     }
 
@@ -72,11 +118,11 @@ final class RiftHalo {
         float u1 = g.u + 1f / RiftShape.COLUMNS;
         float dv = (float)RiftShape.COLUMNS / RiftShape.FRAMES;
         float vt = g.v + dv * ((size - top) / (2 * size));
-        var b = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.PARTICLE);
-        b.addVertex(g.pose,-size,top,g.z).setUv(g.u,vt).setColor(-1).setLight(LightTexture.FULL_BRIGHT);
-        b.addVertex(g.pose,-size,-size,g.z).setUv(g.u,g.v+dv).setColor(-1).setLight(LightTexture.FULL_BRIGHT);
-        b.addVertex(g.pose,size,-size,g.z).setUv(u1,g.v+dv).setColor(-1).setLight(LightTexture.FULL_BRIGHT);
-        b.addVertex(g.pose,size,top,g.z).setUv(u1,vt).setColor(-1).setLight(LightTexture.FULL_BRIGHT);
+        var b = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX);
+        b.addVertex(g.pose,-size,top,g.z).setUv(g.u,vt);
+        b.addVertex(g.pose,-size,-size,g.z).setUv(g.u,g.v+dv);
+        b.addVertex(g.pose,size,-size,g.z).setUv(u1,g.v+dv);
+        b.addVertex(g.pose,size,top,g.z).setUv(u1,vt);
         g.layer.draw(b.buildOrThrow());
     }
 }

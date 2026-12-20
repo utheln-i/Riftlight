@@ -15,7 +15,7 @@ record RiftLayers(RenderType plain, RenderType withPack) {
             Riftlight.ID, "textures/entity/singularity/solid.png");
     static final RiftLayers SOLID = surface(WHITE);
     static final RiftLayers LIGHT = emissive(WHITE);
-    // Only deferred packs need the burst to write depth to avoid sky clipping.
+    // Only opaque strokes and rings use the pack's emissive material. Gradients go to RiftHalo.
     static final RiftLayers BURST = new RiftLayers(create(WHITE, false, false), LIGHT.withPack);
 
     RenderType current() {

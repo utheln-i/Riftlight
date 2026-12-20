@@ -70,6 +70,7 @@ public final class StalkerBurst {
     }
 
     static void charge(RiftStalker mob, float partial, Vec3 eye, PoseStack stack, MultiBufferSource buffers) {
+        if (RiftShaders.active() && !RiftHalo.collectingEntities()) return;
         Vec3 delta = eye.subtract(mob.getPosition(partial));
         if (delta.lengthSqr() > 48 * 48) return;
         stack.pushPose();

@@ -12,13 +12,14 @@ import net.minecraft.client.renderer.texture.OverlayTexture;
 class BurstMesh {
     private static final int[] ICE = {0x010310,0x031236,0x0c2b82,0x1758ed,0x079cff,0x56eeff,0xe9ffff};
     private static final int[] IRIS = {0x070115,0x190539,0x400b83,0x8024ec,0xb447ff,0xf195ff,0xffeeff};
-    private final VertexConsumer out;
+    private final VertexConsumer out, glow;
     private final PoseStack.Pose pose;
     private final int[] c;
     private float shiftY;
 
     BurstMesh(VertexConsumer out, PoseStack.Pose pose, boolean violet) {
         this.out = out;
+        this.glow = RiftShaders.active() ? RiftHalo.burstBuffer() : out;
         this.pose = pose;
         this.c = violet ? IRIS : ICE;
     }
@@ -38,6 +39,19 @@ class BurstMesh {
     final int ink(int key, float alpha) { return (int)(unit(alpha)*255+.5f)<<24 | c[key]; }
 
     final void vertex(float x, float y, float z, int argb) {
+        vertex(glow,x,y,z,argb);
+    }
+
+    // Select the pass for a whole quad. Even a single fading corner needs alpha blending.
+    private VertexConsumer strokeLayer(int a, int b) {
+        return ((a & b) >>> 24) == 255 ? out : glow;
+    }
+
+    private void vertex(VertexConsumer layer, float x, float y, float z, int argb) {
+        if (layer != out) {
+            layer.addVertex(pose,x,y+shiftY,z).setColor(argb);
+            return;
+        }
         out.addVertex(pose,x,y+shiftY,z).setColor(argb).setUv(.5f,.5f)
                 .setOverlay(OverlayTexture.NO_OVERLAY).setLight(LightTexture.FULL_BRIGHT)
                 .setNormal(pose,0,0,1);
@@ -46,8 +60,9 @@ class BurstMesh {
     final void stroke(float x,float y,float z,float bx,float by,float bz,float w,float w2,int a,int b) {
         float dx=bx-x, dy=by-y, inv=1/sqrt(dx*dx+dy*dy+.000001f);
         float nx=-dy*inv, ny=dx*inv;
-        vertex(x+nx*w,y+ny*w,z,a); vertex(x-nx*w,y-ny*w,z,a);
-        vertex(bx-nx*w2,by-ny*w2,bz,b); vertex(bx+nx*w2,by+ny*w2,bz,b);
+        var layer = strokeLayer(a,b);
+        vertex(layer,x+nx*w,y+ny*w,z,a); vertex(layer,x-nx*w,y-ny*w,z,a);
+        vertex(layer,bx-nx*w2,by-ny*w2,bz,b); vertex(layer,bx+nx*w2,by+ny*w2,bz,b);
     }
 
     final void beam(float x,float y,float z,float bx,float by,float bz,float w,float w2,float alpha) {
@@ -83,15 +98,17 @@ class BurstMesh {
         int n=Math.max(5,(int)(Math.abs(sweep)*(7+4*r)));
         float ax=cos(roll), ay=sin(roll), tx=cos(tilt), tz=sin(tilt);
         int col=ink(key,alpha);
+        // The dark pupil must cover the back half of the disc even in packs that add emissive RGB.
+        var layer = key != 0 && (col >>> 24) == 255 ? out : glow;
         float px=0, py=0, pz=0;
         for (int i=0; i<=n; i++) {
             float a=start+sweep*i/n, u=cos(a), v=sin(a);
             float x=ax*u-ay*v*tx, y=ay*u+ax*v*tx, d=v*tz;
             if (i>0) {
-                vertex(px*(r-w),height+py*(r-w),z+pz*(r-w),col);
-                vertex(px*(r+w),height+py*(r+w),z+pz*(r+w),col);
-                vertex(x*(r+w),height+y*(r+w),z+d*(r+w),col);
-                vertex(x*(r-w),height+y*(r-w),z+d*(r-w),col);
+                vertex(layer,px*(r-w),height+py*(r-w),z+pz*(r-w),col);
+                vertex(layer,px*(r+w),height+py*(r+w),z+pz*(r+w),col);
+                vertex(layer,x*(r+w),height+y*(r+w),z+d*(r+w),col);
+                vertex(layer,x*(r-w),height+y*(r-w),z+d*(r-w),col);
             }
             px=x; py=y; pz=d;
         }
