@@ -1,0 +1,18 @@
+{
+  "passage.rift": {
+    "subtitle": "subtitles.riftlight.passage.rift",
+    "sounds": [{ "name": "riftlight:loop/rift", "preload": true, "stream": false }]
+  },
+  "passage.black_hole": {
+    "subtitle": "subtitles.riftlight.passage.black_hole",
+    "sounds": [{ "name": "riftlight:loop/black_hole", "preload": true, "stream": false }]
+  },
+  "stalker.prime_2": {
+    "subtitle": "subtitles.riftlight.stalker.prime",
+    "sounds": [{ "name": "riftlight:stalker/prime_2", "preload": true }]
+  },
+  "stalker.burst_2": {
+    "subtitle": "subtitles.riftlight.stalker.burst",
+    "sounds": [{ "name": "riftlight:stalker/burst_2", "preload": true }]
+  }
+}

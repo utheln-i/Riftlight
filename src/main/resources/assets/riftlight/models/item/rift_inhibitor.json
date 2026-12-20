@@ -1,0 +1,12 @@
+{
+  "parent": "minecraft:builtin/entity",
+  "textures": {"particle": "minecraft:block/copper_block"},
+  "display": {
+    "gui": {"rotation":[17,205,0],"scale":[0.78,0.78,0.78]},
+    "ground": {"translation":[0,3,0],"scale":[0.25,0.25,0.25]},
+    "fixed": {"scale":[0.5,0.5,0.5]},
+    "thirdperson_righthand": {"rotation":[75,45,0],"translation":[0,2.5,0],"scale":[0.375,0.375,0.375]},
+    "firstperson_righthand": {"rotation":[0,29,0],"scale":[0.40,0.40,0.40]},
+    "firstperson_lefthand": {"rotation":[0,209,0],"scale":[0.40,0.40,0.40]}
+  }
+}

@@ -1,0 +1,25 @@
+modLoader="javafml"
+loaderVersion="[4,)"
+license="All Rights Reserved"
+
+[[mods]]
+modId="riftlight"
+version="${mod_version}"
+displayName="Riftlight"
+description='''
+Explore four kinds of dimensional rifts, follow a timed Rift Echo home, and encounter two kinds of black hole creepers.
+'''
+
+[[dependencies.riftlight]]
+modId="neoforge"
+type="required"
+versionRange="[${neo_version},)"
+ordering="NONE"
+side="BOTH"
+
+[[dependencies.riftlight]]
+modId="minecraft"
+type="required"
+versionRange="[${minecraft_version}]"
+ordering="NONE"
+side="BOTH"

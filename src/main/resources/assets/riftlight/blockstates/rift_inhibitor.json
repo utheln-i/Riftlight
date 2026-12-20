@@ -1,0 +1,6 @@
+{
+  "variants": {
+    "axis=z": {"model":"riftlight:block/rift_inhibitor"},
+    "axis=x": {"model":"riftlight:block/rift_inhibitor","y":90}
+  }
+}

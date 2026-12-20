@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "riftlight:item/bottled_random_black_hole"
+  }
+}

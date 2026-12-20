@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "SDS",
+    "SPS",
+    "SBS"
+  ],
+  "key": {
+    "S": {
+      "item": "riftlight:random_rift_shard"
+    },
+    "D": {
+      "item": "minecraft:amethyst_shard"
+    },
+    "P": {
+      "item": "minecraft:ender_pearl"
+    },
+    "B": {
+      "item": "minecraft:glass_bottle"
+    }
+  },
+  "result": {
+    "id": "riftlight:bottled_random_rift",
+    "count": 1
+  }
+}
