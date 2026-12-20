@@ -1,9 +1,12 @@
 package dev.riftlight.client;
 
+import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.blaze3d.vertex.VertexConsumer;
 import dev.riftlight.RiftStalker;
 import net.minecraft.client.model.CreeperModel;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.util.Mth;
+import net.neoforged.neoforge.client.model.pipeline.VertexConsumerWrapper;
 
 /** The stock skin rig supplies the silhouette, gaze and four-foot gait. */
 final class StalkerModel extends CreeperModel<RiftStalker> {
@@ -15,6 +18,16 @@ final class StalkerModel extends CreeperModel<RiftStalker> {
         head = root.getChild("head");
         body = root.getChild("body");
         parts = root.getAllParts().toArray(ModelPart[]::new);
+    }
+
+    @Override
+    public void renderToBuffer(PoseStack pose, VertexConsumer out, int light, int overlay, int color) {
+        // InnerLight wraps the glow vertices to remap UVs. Match its vertex path on the skin
+        // so Sodium can't round their coplanar positions differently and cause z-fighting.
+        if (!(out instanceof VertexConsumerWrapper)) {
+            out = new VertexConsumerWrapper(out) {};
+        }
+        super.renderToBuffer(pose, out, light, overlay, color);
     }
 
     @Override

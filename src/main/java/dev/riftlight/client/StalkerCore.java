@@ -276,8 +276,10 @@ final class StalkerCore {
         float expansion=charge*.48f;
         float span=ANGLE*step;
         for(int band=0;band<4;band++) {
-            float r=3.25f+band*.64f+expansion;
-            float width=band==0?.76f:band==1?.58f:band==2?.32f:.16f;
+            // Even the 16-sided distant ring clears the 8 x 4 torso at every angle:
+            // 4.72 * cos(pi / 16) > sqrt(4^2 + 2^2). Both use the same body transform.
+            float r=4.72f+band*.50f+expansion;
+            float width=band==0?.38f:band==1?.32f:band==2?.20f:.10f;
             float h=band==1?-.1f:0;
             for(int j=0;j<N;j+=step) {
                 float a=ANGLE*j+(1.52f-.26f*band)*t;
@@ -293,7 +295,7 @@ final class StalkerCore {
             }
         }
         for(int j=0;j<12;j++){
-            float a=j*2.4f+t*.88f,r=5.6f+Mth.sin(a*3)*.38f;
+            float a=j*2.4f+t*.88f,r=6.9f+expansion+Mth.sin(a*3)*.38f;
             float x=Mth.cos(a)*r,z=Mth.sin(a)*r;
             float y=diskHeight(x,z)+.37f*Mth.sin(j+t);
             square(x,y,z,j%4==0?.145f:.085f,color(4.1f+1.6f*Mth.sin(a*2)));
