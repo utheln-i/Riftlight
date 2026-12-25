@@ -1,7 +1,5 @@
 package dev.riftlight;
 
-import java.util.List;
-import net.minecraft.ChatFormatting;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Position;
 import net.minecraft.network.chat.Component;
@@ -16,7 +14,6 @@ import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.ProjectileItem;
-import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.level.Level;
 
 /** Same arc, inaccuracy, gravity and dispenser parameters as a splash potion. */
@@ -59,13 +56,5 @@ public final class RiftBottleItem extends Item implements ProjectileItem {
     public DispenseConfig createDispenseConfig() {
         return DispenseConfig.builder().uncertainty(DispenseConfig.DEFAULT.uncertainty() * .5f)
                 .power(DispenseConfig.DEFAULT.power() * 1.25f).build();
-    }
-
-    @Override
-    public void appendHoverText(ItemStack stack, Item.TooltipContext context, List<Component> lines, TooltipFlag flag) {
-        lines.add(Component.translatable(kind.pulls ? "riftlight.throw_black_hole" : "riftlight.throw_rift")
-                .withStyle(ChatFormatting.GRAY));
-        lines.add(Component.translatable(kind.randomOffset ? "riftlight.offset_random" : "riftlight.offset_normal")
-                .withStyle(kind.randomOffset ? ChatFormatting.LIGHT_PURPLE : ChatFormatting.AQUA));
     }
 }

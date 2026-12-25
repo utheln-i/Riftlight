@@ -27,9 +27,5 @@
   "entity.riftlight.rift_bottle": "Thrown Rift Bottle",
   "riftlight.inhibitor_hint": "Prevents new rifts and black holes in a 32×32×32 area.",
   "riftlight.inhibited": "A Rift Inhibitor prevented the opening.",
-  "riftlight.bottle_unavailable": "No rifts can open here or there is no valid destination.",
-  "riftlight.throw_rift": "Throw to open a dimensional rift for 3 minutes.",
-  "riftlight.throw_black_hole": "Throw to create a black hole that pulls nearby entities for 3 minutes.",
-  "riftlight.offset_normal": "Leads to the corresponding location in another dimension.",
-  "riftlight.offset_random": "Everyone using this rift shares one random destination."
+  "riftlight.bottle_unavailable": "No rifts can open here or there is no valid destination."
 }

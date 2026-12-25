@@ -27,9 +27,5 @@
   "entity.riftlight.rift_bottle": "投出的裂隙瓶",
   "riftlight.inhibitor_hint": "阻止周围 32×32×32 格内形成新的裂隙和黑洞。",
   "riftlight.inhibited": "裂隙阻止器阻断了这次开启。",
-  "riftlight.bottle_unavailable": "当前维度无法开启裂隙，或没有可用的目的地。",
-  "riftlight.throw_rift": "投出后在落点开启维度裂隙，持续 3 分钟。",
-  "riftlight.throw_black_hole": "投出后在落点形成维度黑洞，吸引周围实体，持续 3 分钟。",
-  "riftlight.offset_normal": "通向另一维度的对应位置。",
-  "riftlight.offset_random": "每道门通向一个固定的随机落点。"
+  "riftlight.bottle_unavailable": "当前维度无法开启裂隙，或没有可用的目的地。"
 }
