@@ -53,19 +53,26 @@ public final class PlayerPull {
 
     private static void apply(Player player, Input input, Vec3 offset, double distance) {
         Vec3 inward = offset.scale(1 / distance);
-        double field = Mth.clamp((RANGE - distance) / (RANGE - CAPTURE), 0, 1);
-        double core = Mth.clamp((CAPTURE - distance) / (CAPTURE - ENTRY), 0, 1);
         double t = Mth.clamp((RESIST_START - distance) / (RESIST_START - CAPTURE), 0, 1);
         double grip = t * t * (3 - 2 * t);
-
-        // A strong grip can cancel an escape without launching the player through the rift.
-        // From three blocks the unopposed drift rises from 1.0 to 1.6 blocks per second.
-        double drift = Math.min(0.050 * field + 0.030 * core, distance * 0.65);
-        double acceleration = 0.012 * field + 0.090 * field * field;
         Vec3 v = player.getDeltaMovement();
         double radial = v.dot(inward);
-        double remaining = radial * (1 - grip);
-        double speed = Math.max(remaining, Math.min(drift, remaining + acceleration));
+        double speed;
+        if (distance <= CAPTURE) {
+            // Grip is complete here, so the old per-tick acceleration limit would cap
+            // the inner curve at 2.04 blocks/s. Match both the value and slope at 3 m.
+            double core = Mth.clamp((CAPTURE - distance) / (CAPTURE - ENTRY), 0, 1);
+            double slope = 0.050 * (CAPTURE - ENTRY) / (RANGE - CAPTURE);
+            double ramp = core * core;
+            double drift = 0.050 + slope * core + (3.5 / 20.0 - 0.050 - slope) * ramp;
+            speed = Math.min(drift, distance * 0.65);
+        } else {
+            double field = Mth.clamp((RANGE - distance) / (RANGE - CAPTURE), 0, 1);
+            double drift = 0.050 * field;
+            double acceleration = 0.012 * field + 0.090 * field * field;
+            double remaining = radial * (1 - grip);
+            speed = Math.max(remaining, Math.min(drift, remaining + acceleration));
+        }
         Vec3 tangent = v.subtract(inward.scale(radial));
         Vec3 next = tangent.multiply(1 - 0.28 * grip, 1, 1 - 0.28 * grip).add(inward.scale(speed));
         player.setDeltaMovement(next);
